@@ -148,6 +148,54 @@ fn test_issue_comment_checkout_ref() -> anyhow::Result<()> {
     Ok(())
 }
 
+#[test]
+fn test_issue_comment_local_action() -> anyhow::Result<()> {
+    insta::assert_snapshot!(
+        Zizmor::cargo_bin()
+            .input(input_under_test(
+                "dangerous-triggers/issue-comment-local-action.yml"
+            ))
+            .run()?,
+        @"
+    error[dangerous-triggers]: use of fundamentally insecure workflow trigger
+     --> @@INPUT@@:2:3
+      |
+    2 |   issue_comment:
+      |   ^^^^^^^^^^^^^ issue_comment is almost always used insecurely
+      |
+      = note: audit confidence → Medium
+
+    4 findings (3 suppressed): 0 informational, 0 low, 0 medium, 1 high
+    "
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_issue_comment_git_option() -> anyhow::Result<()> {
+    insta::assert_snapshot!(
+        Zizmor::cargo_bin()
+            .input(input_under_test(
+                "dangerous-triggers/issue-comment-git-option.yml"
+            ))
+            .run()?,
+        @"
+    error[dangerous-triggers]: use of fundamentally insecure workflow trigger
+     --> @@INPUT@@:2:3
+      |
+    2 |   issue_comment:
+      |   ^^^^^^^^^^^^^ issue_comment is almost always used insecurely
+      |
+      = note: audit confidence → Medium
+
+    4 findings (3 suppressed): 0 informational, 0 low, 0 medium, 1 high
+    "
+    );
+
+    Ok(())
+}
+
 /// Repro for #2448: a `# zizmor: ignore` comment at the top of the `on:` block
 /// should be honored for `dangerous-triggers`.
 ///
